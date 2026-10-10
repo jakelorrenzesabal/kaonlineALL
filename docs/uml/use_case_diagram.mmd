@@ -1,0 +1,71 @@
+graph TD
+    %% Actors
+    Customer(("👤 Customer"))
+    RestaurantOwner(("👨‍🍳 Restaurant Owner"))
+    Rider(("🛵 Delivery Rider"))
+    Admin(("🛡️ System Admin"))
+
+    subgraph KaOnline ["KaOnline Food & Order Delivery System Boundary"]
+        %% Account Management
+        UC_Auth["UC-1: Register & Authenticate Account"]
+        UC_Profile["UC-2: Manage User Profile & Tokens"]
+        
+        %% Customer Use Cases
+        UC_BrowseRes["UC-3: Browse Restaurants & Categories"]
+        UC_SearchMenu["UC-4: Search & Filter Menu Items"]
+        UC_ManageCart["UC-5: Manage Shopping Cart"]
+        UC_Checkout["UC-6: Place Order & Checkout"]
+        UC_Payment["UC-7: Process Payment (GCash/Card/COD)"]
+        UC_TrackOrder["UC-8: Track Live Order & Delivery Status"]
+        
+        %% Restaurant Use Cases
+        UC_ManageRestProfile["UC-9: Manage Restaurant Profile"]
+        UC_ManageMenu["UC-10: Manage Menu Catalog & Availability"]
+        UC_ManageOrders["UC-11: Process Incoming Orders & Update Status"]
+        
+        %% Rider Use Cases
+        UC_ViewDeliveries["UC-12: View Available Delivery Requests"]
+        UC_AcceptDelivery["UC-13: Accept & Assign Order Delivery"]
+        UC_UpdateDeliveryStatus["UC-14: Update Transit & Delivery Progress"]
+        
+        %% Admin Use Cases
+        UC_AdminUsers["UC-15: Manage Accounts & Role Permissions"]
+        UC_AdminSystem["UC-16: Monitor System Orders & Platform Metrics"]
+    end
+
+    %% Customer Links
+    Customer --> UC_Auth
+    Customer --> UC_Profile
+    Customer --> UC_BrowseRes
+    Customer --> UC_SearchMenu
+    Customer --> UC_ManageCart
+    Customer --> UC_Checkout
+    Customer --> UC_Payment
+    Customer --> UC_TrackOrder
+
+    %% Restaurant Owner Links
+    RestaurantOwner --> UC_Auth
+    RestaurantOwner --> UC_Profile
+    RestaurantOwner --> UC_ManageRestProfile
+    RestaurantOwner --> UC_ManageMenu
+    RestaurantOwner --> UC_ManageOrders
+
+    %% Rider Links
+    Rider --> UC_Auth
+    Rider --> UC_Profile
+    Rider --> UC_ViewDeliveries
+    Rider --> UC_AcceptDelivery
+    Rider --> UC_UpdateDeliveryStatus
+
+    %% Admin Links
+    Admin --> UC_Auth
+    Admin --> UC_Profile
+    Admin --> UC_AdminUsers
+    Admin --> UC_AdminSystem
+    Admin --> UC_ManageOrders
+    Admin --> UC_UpdateDeliveryStatus
+
+    %% Dependencies / Includes / Extends
+    UC_Checkout ..> UC_Payment : <<include>>
+    UC_Checkout ..> UC_TrackOrder : <<trigger>>
+    UC_ManageOrders ..> UC_ViewDeliveries : <<notify>>

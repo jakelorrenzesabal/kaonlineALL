@@ -1,0 +1,130 @@
+classDiagram
+    class Role {
+        <<enumeration>>
+        Admin
+        Restaurant
+        Rider
+        Customer
+        Staff
+        User
+    }
+
+    class Account {
+        +int AccountId
+        +string title
+        +string firstName
+        +string lastName
+        +string email
+        +string passwordHash
+        +Role role
+        +boolean acceptTerms
+        +DateTime verified
+        +DateTime created
+        +DateTime updated
+        +verifyPassword(password: string) boolean
+        +isVerified() boolean
+    }
+
+    class RefreshToken {
+        +int id
+        +int AccountId
+        +string token
+        +DateTime expires
+        +DateTime created
+        +string createdByIp
+        +DateTime revoked
+        +string revokedByIp
+        +string replacedByToken
+        +isExpired() boolean
+        +isActive() boolean
+    }
+
+    class Restaurant {
+        +int RestaurantId
+        +int AccountId
+        +string name
+        +string cuisine
+        +string description
+        +string address
+        +string phone
+        +float rating
+        +string imageUrl
+        +boolean isOpen
+        +toggleOpenStatus() boolean
+        +updateDetails(data: Object) void
+    }
+
+    class MenuItem {
+        +int MenuItemId
+        +int RestaurantId
+        +string name
+        +string description
+        +decimal price
+        +string category
+        +string imageUrl
+        +boolean isAvailable
+        +toggleAvailability() boolean
+        +setPrice(newPrice: decimal) void
+    }
+
+    class Order {
+        +int OrderId
+        +int AccountId
+        +int RestaurantId
+        +int riderAccountId
+        +decimal totalAmount
+        +string deliveryAddress
+        +string contactPhone
+        +string status
+        +string specialInstructions
+        +DateTime created
+        +updateStatus(newStatus: string) void
+        +assignRider(riderId: int) void
+    }
+
+    class OrderItem {
+        +int OrderItemId
+        +int OrderId
+        +int MenuItemId
+        +string itemName
+        +int quantity
+        +decimal price
+        +getSubtotal() decimal
+    }
+
+    class Payment {
+        +int PaymentId
+        +int OrderId
+        +string paymentMethod
+        +decimal amount
+        +string paymentStatus
+        +string transactionRef
+        +processPayment() boolean
+    }
+
+    class Delivery {
+        +int DeliveryId
+        +int OrderId
+        +int riderAccountId
+        +string deliveryStatus
+        +DateTime pickupTime
+        +int estimatedMinutes
+        +string deliveryNotes
+        +updateStatus(status: string) void
+    }
+
+    %% Relationships & Multiplicities
+    Account "1" -- "0..*" RefreshToken : owns
+    Account "1" -- "0..*" Restaurant : manages
+    Account "1" -- "0..*" Order : places (as Customer)
+    Account "1" -- "0..*" Order : assignedTo (as Rider)
+    Account "1" -- "0..*" Delivery : carries (as Rider)
+
+    Restaurant "1" -- "0..*" MenuItem : offers
+    Restaurant "1" -- "0..*" Order : receives
+
+    Order "1" -- "1..*" OrderItem : contains
+    Order "1" -- "0..1" Payment : requires
+    Order "1" -- "0..1" Delivery : tracks
+    MenuItem "1" -- "0..*" OrderItem : referencedIn
+    Account --> Role : hasRole
