@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph Client ["Presentation Layer (Angular 15 SPA - Port 4200)"]
+        UI_Auth["Account Views\n(Login / Register / Reset)"]
+        UI_Cust["Customer Marketplace\n(Search / Cart / Tracker / Receipt)"]
+        UI_Rest["Restaurant Portal\n(Multi-Store / Orders / Menu CRUD)"]
+        UI_Rider["Rider Dispatch\n(Job Queue / Deliveries)"]
+        UI_Admin["Admin Console\n(KPIs / CSV / Audit Logs / Users)"]
+        Guard["AuthGuard + JwtInterceptor + ErrorInterceptor"]
+    end
+
+    subgraph API ["Application Layer (Node.js + Express 4 - Port 4000)"]
+        MW["Middleware\n(CORS, Joi Validate, JWT Authorize, Error Handler)"]
+        Ctrl["Controllers\n(/accounts, /restaurants, /menu-items, /orders, /deliveries, /payments)"]
+        Svc["Services (Business Logic)\n(Server Total Calc, RBAC, Status Sync, Activity Log)"]
+        Docs["Swagger UI (/api-docs)"]
+    end
+
+    subgraph Data ["Persistence Layer (Sequelize ORM 6)"]
+        MySQL[("MySQL 8\n(Primary DB)")]
+        SQLite[("SQLite3\n(Auto Fallback)")]
+    end
+
+    Client -->|"REST JSON + Bearer JWT + HttpOnly Cookie"| MW
+    MW --> Ctrl
+    Ctrl --> Svc
+    Svc --> MySQL
+    Svc -.->|"Fallback if offline"| SQLite
+    API --- Docs

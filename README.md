@@ -1,355 +1,167 @@
-# KaOnline - Multi-Role Food & Online Shopping Order Delivery System
+# KaOnline — Multi-Role Online Food & Order Delivery System
 
-[![Node.js](https://img.shields.io/badge/Node.js-18.x%20%7C%2020.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Angular](https://img.shields.io/badge/Angular-15.x-DD0031?logo=angular&logoColor=white)](https://angular.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2024.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Angular](https://img.shields.io/badge/Angular-15.2-DD0031?logo=angular&logoColor=white)](https://angular.io/)
 [![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![Sequelize](https://img.shields.io/badge/Sequelize-ORM%20(MySQL%20%2F%20SQLite)-52B0E7?logo=sequelize&logoColor=white)](https://sequelize.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Sequelize](https://img.shields.io/badge/Sequelize-6.x%20(MySQL%20%2F%20SQLite)-52B0E7?logo=sequelize&logoColor=white)](https://sequelize.org/)
+
+> **Capstone Presenter:** Jake Lorrenze Sabal  
+> **Course & Section:** `[Your Course & Section]`  
+> **Project Title:** KaOnline — Multi-Role Online Food & Order Delivery Platform  
+> **Repositories:**
+> - Root / Docs: [`jakelorrenzesabal/kaonlineALL`](https://github.com/jakelorrenzesabal/kaonlineALL.git)
+> - Backend API: [`jakelorrenzesabal/kaonline`](https://github.com/jakelorrenzesabal/kaonline.git)
+> - Frontend SPA: [`jakelorrenzesabal/kaonlineFrontend`](https://github.com/jakelorrenzesabal/kaonlineFrontend.git)
 
 ---
 
 ## Table of Contents
-- [1. Project Title](#1-project-title)
-- [2. Project Description](#2-project-description)
-  - [Problem Being Addressed](#problem-being-addressed)
-  - [Target Users & Stakeholders](#target-users--stakeholders)
-  - [System Objectives](#system-objectives)
-  - [Major Features & Modules](#major-features--modules)
-- [3. Objectives](#3-objectives)
-- [4. Key Features](#4-key-features)
-- [5. Technology Stack](#5-technology-stack)
-- [6. Project Structure](#6-project-structure)
-- [7. Setup & Execution Instructions](#7-setup--execution-instructions)
-  - [Prerequisites](#prerequisites)
-  - [Backend Setup (`orderOnlineApi`)](#backend-setup-orderonlineapi)
-  - [Frontend Setup (`orderOnlineFrontend`)](#frontend-setup-orderonlinefrontend)
-  - [Default Pre-seeded Demo Credentials](#default-pre-seeded-demo-credentials)
-- [8. UML Diagrams](#8-uml-diagrams)
-  - [8.1 Use Case Diagram](#81-use-case-diagram)
-  - [8.2 Class Diagram](#82-class-diagram)
-  - [8.3 Sequence Diagram](#83-sequence-diagram)
-  - [8.4 Activity Diagram](#84-activity-diagram)
-- [9. Repository & Documentation Links](#9-repository--documentation-links)
+1. [Project Overview](#1-project-overview)
+2. [Features by Role](#2-features-by-role)
+3. [Software Design & Architecture](#3-software-design--architecture)
+   - [System Architecture Diagram](#system-architecture-diagram)
+   - [Use Case Diagram](#use-case-diagram)
+   - [Class Diagram](#class-diagram)
+   - [Entity Relationship Diagram (ERD)](#entity-relationship-diagram-erd)
+   - [Sequence Diagram](#sequence-diagram)
+   - [Activity Diagram](#activity-diagram)
+   - [OOP Principles & Design Patterns](#oop-principles--design-patterns)
+4. [Technologies Used](#4-technologies-used)
+5. [Project Structure](#5-project-structure)
+6. [Installation & Setup Instructions](#6-installation--setup-instructions)
+7. [Demo Accounts & API Endpoints](#7-demo-accounts--api-endpoints)
+8. [Challenges, Fixes & Lessons Learned](#8-challenges-fixes--lessons-learned)
+9. [Conclusion & Future Improvements](#9-conclusion--future-improvements)
 
 ---
 
-## 1. Project Title
-**KaOnline: An Enterprise Multi-Role Online Food & Shopping Order Delivery Platform**
+## 1. Project Overview
+
+### Problem Statement
+Local food ordering often uses disconnected tools: customers lose track of order statuses, small restaurants face rigid menus and high fees, riders lack a clear queue of open delivery jobs, and admins struggle to oversee accounts and transactions in one place.
+
+### Solution & Motivation
+**KaOnline** brings all four stakeholders — **Customers**, **Restaurant Owners**, **Delivery Riders**, and **Administrators** — into one unified, role-based web application powered by a single RESTful API and a resilient dual-dialect database (MySQL 8 with automatic SQLite fallback).
+
+### Project Objectives
+- Connect customers, restaurants, riders, and admins through one seamless end-to-end order workflow.
+- Enforce **Role-Based Access Control (RBAC)** using JWT access tokens, `HttpOnly` refresh cookies, and `bcryptjs` hashing.
+- Prevent common ordering errors with server-side price recalculation, closed-store / sold-out checks, and rider queue locking.
+- Provide practical outputs and reporting (**CSV order reports**, **printable receipts**, and **security activity audit logs**).
+- Keep setup effortless with automatic MySQL/SQLite fallback and pre-seeded demo records.
+
+### Scope
+- **In Scope:** Account registration/login/reset, multi-role portals, restaurant & menu CRUD, multi-restaurant owner switching, cart & checkout (GCash/Card/COD), order cancellation, live status stepper, rider job claiming, admin KPIs, CSV export, printable receipts, and activity audit logs.
+- **Out of Scope (Future Work):** Real payment gateway webhooks, live GPS map SDK, and WebSocket push notifications.
 
 ---
 
-## 2. Project Description
+## 2. Features by Role
 
-### Problem Being Addressed
-Traditional online shopping and local food ordering setups often operate in fragmented silos. Small-to-medium restaurant businesses, independent food vendors, and freelance delivery couriers frequently lack access to an affordable, unified platform that synchronizes the ordering lifecycle from end to end. 
+### Customer Marketplace
+- Search restaurants by name, cuisine, or description and see live `Open` / `Closed` status.
+- Filter menu items by category; `Sold Out` items are automatically blocked from ordering.
+- Smart shopping cart prevents mixing items from different restaurants.
+- Checkout with **Cash on Delivery (COD)**, **GCash / E-Wallet**, or **Credit/Debit Card** (totals are recalculated authoritatively on the backend).
+- Order history, cancellation of `Pending` orders, live status tracker showing assigned rider, and **printable HTML/PDF receipt**.
 
-Customers endure clunky interfaces with disconnected order tracking; merchants face steep barrier-to-entry commissions and inflexible menu controls; and couriers face inconsistent dispatching mechanisms. Furthermore, academic and enterprise software demonstrations require clear, role-segregated workflows (Customer, Merchant, Rider, and Administrator) that adhere strictly to object-oriented programming (OOP) principles and clean software architecture.
+### Restaurant Owner Portal
+- Multi-restaurant switcher (`GET /restaurants/my-restaurants`) so owners can manage all their stores (demo owner manages all 3 seeded restaurants).
+- **Create Your Restaurant** setup form for newly registered `Restaurant` accounts.
+- Live incoming orders pipeline: `Pending` → `Confirmed` → `Preparing` → `Ready for Pickup` (or `Cancelled`).
+- Full Menu Item CRUD with one-click **Available / Sold Out** toggle and storefront profile editing.
 
-### Target Users & Stakeholders
-1. **Customers (Buyers):** Individuals seeking to explore local restaurant catalogs, customize orders, execute electronic or COD payments, and monitor order deliveries in real time.
-2. **Restaurant Owners (Merchants):** Food vendors and kitchen staff who curate restaurant details, manage menu items (pricing, availability, categorization), and fulfill incoming customer orders.
-3. **Delivery Riders (Couriers):** Independent logistics agents who claim dispatched orders, navigate pickup and delivery locations, and update transit statuses.
-4. **Platform Administrators:** System overseers who monitor platform transactions, manage user accounts, assign role permissions, and maintain data integrity.
+### Delivery Rider Portal
+- **Available Orders Queue** shows only unassigned ready/preparing/confirmed orders (`riderAccountId: null`).
+- One-click **Accept Delivery** binds the order to the rider and removes it from the open pool.
+- Clear payment label distinguishing **Collect Cash (COD)** vs **Paid Online**.
+- Update status from `Picked Up` → `Out for Delivery` → `Delivered` (auto-completes COD payment).
 
-### System Objectives
-- Bridge the communication gap between buyers, food vendors, and delivery couriers through an automated web platform.
-- Enforce strict Object-Oriented Design (OOD) standards, including abstraction, encapsulation, inheritance, and modularity across the API backend and Angular client.
-- Provide a resilient, persistent data layer powered by Sequelize ORM supporting both MySQL and an automatic zero-config SQLite fallback.
-- Deliver an interactive, responsive user experience complete with multi-role portal switching for live demonstration and academic evaluation.
+### Administrator Console
+- KPI dashboard: **Total Platform Revenue** (excluding cancelled orders), **Total Orders**, **Registered Restaurants**, and **Active Riders**.
+- Master order table with manual rider assignment and status overrides.
+- **Export CSV Report** (`kaonline-orders-report-YYYY-MM-DD.csv`) for reporting and accounting.
+- **Security & Activity Audit Logs** (`GET /accounts/activity-logs`) tracking logins, profile updates, and password resets.
+- Full User Account CRUD with all roles (`Customer`, `Restaurant`, `Rider`, `Admin`, `Staff`, `User`) and titles (including `Chef`).
 
-### Major Features & Modules
-- **Authentication & Security Module:** JWT-based stateless authentication, refresh token rotation, email verification routines, and bcrypt password hashing.
-- **Customer Food Marketplace & Cart Module:** Dynamic restaurant catalog browsing, real-time item search, customizable cart management, and seamless order checkout.
-- **Merchant Management Portal:** Live order processing desk, menu item catalog editor (availability toggles, image links, categories), and restaurant profile configuration.
-- **Courier / Rider Dispatch Desk:** Available order queue, one-click delivery assignment, live order progress updates (`Assigned` -> `In Transit` -> `Delivered`).
-- **Payment & Settlement Handler:** Multi-option checkout supporting GCash / E-Wallet, Credit Card, and Cash on Delivery (COD) with automated receipt references.
-- **Admin Management Console:** Centralized user management, role elevation, token revocation, and system monitoring.
-
----
-
-## 3. Objectives
-- **Architectural Excellence:** Implement a decoupled, service-oriented architecture (SOA) adhering to SOLID principles and OOP design patterns.
-- **Role-Based Access Control (RBAC):** Provide granular authorization guards preventing unauthorized data access across Customer, Restaurant, Rider, and Admin endpoints.
-- **Dual-Database Resilience:** Eliminate local environment setup barriers by auto-detecting MySQL connectivity and falling back to a self-contained SQLite database with pre-seeded demo records.
-- **Auditability & Traceability:** Ensure each order lifecycle event is recorded with relational integrity across Accounts, Orders, OrderItems, Payments, and Deliveries.
+### Multi-Role Demo Switcher
+- A top **KaOnline Portal Switcher** banner allows fast switching across roles during live presentations without triggering unauthorized API errors. Non-admin users clicking another role's tab see a clean prompt with a 1-click demo account switch button.
 
 ---
 
-## 4. Key Features
+## 3. Software Design & Architecture
 
-### 👤 Customer Features
-- **Account Self-Service:** Register with email verification, log in, manage profile information, and request password resets.
-- **Store & Cuisine Discovery:** Browse partner restaurants, filter by culinary category, view average ratings, and inspect opening hours.
-- **Menu Customization & Cart:** Select food items, adjust quantities, review itemized price breakdowns, and enter special cooking/delivery instructions.
-- **Flexible Checkout & Payment:** Choose between GCash / E-Wallet, Credit Card, or Cash on Delivery (COD) with immediate order status tracking.
-- **Order History & Tracking:** View live status transitions (`Pending` ➔ `Preparing` ➔ `Out for Delivery` ➔ `Delivered`).
+### System Architecture Diagram
+*Source:* [`docs/uml/architecture_diagram.mmd`](docs/uml/architecture_diagram.mmd)
 
-### 👨‍🍳 Restaurant Owner Features
-- **Storefront Profile Control:** Update restaurant name, cuisine specialty, address, contact phone, and operating status (Open / Closed).
-- **Menu Item Management:** Add new dishes, adjust prices, edit descriptions, upload/link food images, and toggle immediate item availability (`isAvailable`).
-- **Live Kitchen Order Desk:** View orders placed by customers in real time and transition state to `Preparing` or `Cancelled`.
+```mermaid
+flowchart LR
+    subgraph Client ["Presentation Layer (Angular 15 SPA - Port 4200)"]
+        UI_Auth["Account Views\n(Login / Register / Reset)"]
+        UI_Cust["Customer Marketplace\n(Search / Cart / Tracker / Receipt)"]
+        UI_Rest["Restaurant Portal\n(Multi-Store / Orders / Menu CRUD)"]
+        UI_Rider["Rider Dispatch\n(Job Queue / Deliveries)"]
+        UI_Admin["Admin Console\n(KPIs / CSV / Audit Logs / Users)"]
+        Guard["AuthGuard + JwtInterceptor + ErrorInterceptor"]
+    end
 
-### 🛵 Delivery Rider Features
-- **Available Job Pool:** View open orders awaiting dispatch across local restaurants.
-- **Order Claiming & Assignment:** Accept orders, view customer drop-off addresses, contact numbers, and delivery instructions.
-- **Delivery Lifecycle Updates:** Update dispatch state to `In Transit` upon pickup and mark `Delivered` upon customer handover.
+    subgraph API ["Application Layer (Node.js + Express 4 - Port 4000)"]
+        MW["Middleware\n(CORS, Joi Validate, JWT Authorize, Error Handler)"]
+        Ctrl["Controllers\n(/accounts, /restaurants, /menu-items, /orders, /deliveries, /payments)"]
+        Svc["Services (Business Logic)\n(Server Total Calc, RBAC, Status Sync, Activity Log)"]
+        Docs["Swagger UI (/api-docs)"]
+    end
 
-### 🛡️ Administrator Features
-- **User & Account Management:** Full CRUD operations on user accounts, change user roles, and manually verify accounts.
-- **Security Oversight:** Revoke active refresh tokens, investigate suspicious sessions, and audit system records.
-- **Multi-Role Portal Switcher:** Convenient top navigation banner enabling instant perspective switching during live reviews and testing.
+    subgraph Data ["Persistence Layer (Sequelize ORM 6)"]
+        MySQL[("MySQL 8\n(Primary DB)")]
+        SQLite[("SQLite3\n(Auto Fallback)")]
+    end
 
----
-
-## 5. Technology Stack
-
-### Frontend Architecture
-- **Framework:** [Angular 15](https://angular.io/) (TypeScript)
-- **UI & Styling:** [Bootstrap 5](https://getbootstrap.com/), Bootstrap Icons, Vanilla CSS Design System
-- **State & Reactive Programming:** RxJS Observables, BehaviorSubjects for real-time authentication & session streaming
-- **HTTP & Routing:** Angular Router with custom `AuthGuard` route protection and HTTP Interceptors for JWT token attachment
-
-### Backend Architecture
-- **Runtime:** [Node.js](https://nodejs.org/) (v18+ / v20+)
-- **Web Framework:** [Express 4](https://expressjs.com/) (RESTful API architecture)
-- **Object-Relational Mapping (ORM):** [Sequelize 6](https://sequelize.org/)
-- **Databases:** MySQL 8+ (primary production dialect) with zero-config SQLite3 fallback for local development
-- **Security & Authentication:** `jsonwebtoken` (JWT), `express-jwt`, `bcryptjs` password hashing, `cookie-parser`
-- **Validation & Documentation:** `Joi` schema validation, `Swagger UI` (`swagger-ui-express`, `yamljs`)
-- **Email Service:** `nodemailer` email transport
-
-### Object-Oriented Design (OOP) Principles Applied
-1. **Encapsulation:** Domain models encapsulate entity state and enforce integrity rules (e.g., `OrderItem.getSubtotal()`, `Account.verifyPassword()`).
-2. **Abstraction:** Service layers (`order.service.js`, `account.service.js`) abstract complex ORM queries and business validation from API route controllers.
-3. **Inheritance & Hierarchy:** Standardized response handlers, middleware authorization contracts, and model associations (`hasMany`, `belongsTo`, `hasOne`).
-4. **Polymorphism:** Unified order status handlers and role-based portal switching logic responding dynamically based on current user actor types.
-
----
-
-## 6. Project Structure
-
-```text
-Orderonline/
-├── README.md                                # Root Project Documentation & UML Specification
-├── docs/                                    # Documentation Directory
-│   ├── PROJECT_OVERVIEW.md                  # Comprehensive Project Overview & Architecture Guide
-│   └── uml/                                 # UML Diagram Source Artifacts
-│       ├── use_case_diagram.mmd             # Use Case Diagram (Mermaid Specification)
-│       ├── class_diagram.mmd                # Class Diagram (Mermaid Specification)
-│       ├── sequence_diagram.mmd             # Sequence Diagram (Mermaid Specification)
-│       └── activity_diagram.mmd             # Activity Diagram (Mermaid Specification)
-│
-├── orderOnlineApi/                          # Backend RESTful API (Node.js / Express / Sequelize)
-│   ├── _helpers/                            # Utility helpers (db.js ORM, role.js, send-email.js)
-│   ├── _middleware/                         # Express middleware (authorize.js, error-handler.js)
-│   ├── accounts/                            # Account domain (controller, service, model)
-│   ├── models/                              # Domain models (Restaurant, MenuItem, Order, etc.)
-│   ├── restaurants/                         # Restaurant catalog controller & service
-│   ├── menu-items/                          # Menu item controller & service
-│   ├── orders/                              # Order processing controller & service
-│   ├── deliveries/                          # Delivery logistics controller & service
-│   ├── payments/                            # Payment transaction controller & service
-│   ├── config.json                          # Database and JWT secret configuration
-│   ├── swagger.yaml                         # OpenAPI / Swagger 3.0 API specifications
-│   ├── server.js                            # Application bootstrap and server entry point
-│   └── package.json                         # Node dependencies & npm scripts
-│
-└── orderOnlineFrontend/                     # Frontend Single Page Application (Angular 15)
-    ├── src/
-    │   ├── app/
-    │   │   ├── _components/                 # Reusable UI components (Alerts, Navbar)
-    │   │   ├── _helpers/                    # Auth guards, JWT interceptors, error interceptors
-    │   │   ├── _models/                     # TypeScript domain models & interfaces
-    │   │   ├── _services/                   # Angular HTTP data services (Account, Order, etc.)
-    │   │   ├── account/                     # Authentication views (Login, Register, Forgot Password)
-    │   │   ├── admin/                       # Administrator management dashboard
-    │   │   ├── customer/                    # Customer marketplace, food catalog, cart & checkout
-    │   │   ├── restaurant-portal/           # Merchant kitchen order desk & menu editor
-    │   │   ├── rider-portal/                # Courier dispatch & delivery progress desk
-    │   │   ├── home/                        # Landing view & dynamic role portal switcher
-    │   │   ├── profile/                     # User profile settings & detail view
-    │   │   ├── app-routing.module.ts        # Client-side route configuration
-    │   │   └── app.module.ts                # Main Angular module declarations
-    │   ├── index.html                       # Base HTML entry point
-    │   └── styles.css                       # Global design styles
-    ├── angular.json                         # Angular CLI build workspace configuration
-    └── package.json                         # Client-side npm dependencies
+    Client -->|"REST JSON + Bearer JWT + HttpOnly Cookie"| MW
+    MW --> Ctrl
+    Ctrl --> Svc
+    Svc --> MySQL
+    Svc -.->|"Fallback if offline"| SQLite
+    API --- Docs
 ```
 
----
-
-## 7. Setup & Execution Instructions
-
-### Prerequisites
-Make sure you have the following installed on your machine:
-- **Node.js**: `v18.x` or `v20.x` ([Download Node.js](https://nodejs.org/))
-- **npm**: `v9.x` or newer (bundled with Node.js)
-- *(Optional)* **MySQL Server**: If MySQL is not running on port `3306`, the system will automatically initialize a local `orderonline.sqlite` database file with zero manual configuration.
-
----
-
-### Backend Setup (`orderOnlineApi`)
-
-1. Open a terminal and navigate to the API directory:
-   ```bash
-   cd orderOnlineApi
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the API server:
-   ```bash
-   npm start
-   ```
-   *Alternative for development with auto-reload:*
-   ```bash
-   npm run dev
-   ```
-
-4. Verify backend status:
-   - API Server runs at: `http://localhost:4000`
-   - Interactive Swagger API Documentation: `http://localhost:4000/api-docs`
-   - Note: On first run, demo accounts, restaurants, menus, and sample orders are automatically seeded into the database!
-
----
-
-### Frontend Setup (`orderOnlineFrontend`)
-
-1. Open a second terminal window and navigate to the frontend directory:
-   ```bash
-   cd orderOnlineFrontend
-   ```
-
-2. Install client dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Launch the Angular development server:
-   ```bash
-   npm start
-   ```
-   *or using the Angular CLI:*
-   ```bash
-   npx ng serve --open
-   ```
-
-4. Open your web browser and navigate to:
-   ```text
-   http://localhost:4200
-   ```
-
----
-
-### Default Pre-seeded Demo Credentials
-
-All test accounts share the common default password: **`Password123!`**
-
-| Role / Perspective | Email Address | Password | Intended Role Capabilities |
-| :--- | :--- | :--- | :--- |
-| **🛡️ Administrator** | `admin@kaonline.com` | `Password123!` | System settings, user accounts, and portal switching |
-| **👨‍🍳 Restaurant Owner** | `restaurant@kaonline.com` | `Password123!` | Restaurant catalog, menu items, kitchen orders desk |
-| **🛵 Delivery Rider** | `rider@kaonline.com` | `Password123!` | Delivery job board, order pickup, drop-off confirmation |
-| **👤 Customer** | `customer@kaonline.com` | `Password123!` | Store browsing, food ordering, cart, live order tracking |
-
-> **Pro-Tip:** The top header of the application includes an interactive **KaOnline Portal Switcher**, allowing instant exploration of the system from Customer, Restaurant, Rider, or Admin perspectives!
-
----
-
-## 8. UML Diagrams
-
-The proposed design models the system using four core UML diagrams. The diagrams are presented below using standard Mermaid format and are also stored in the [`docs/uml/`](docs/uml/) directory.
-
----
-
-### 8.1 Use Case Diagram
-*Source File:* [docs/uml/use_case_diagram.mmd](docs/uml/use_case_diagram.mmd)
-
-This diagram details all four major actors (**Customer**, **Restaurant Owner**, **Delivery Rider**, and **System Admin**) along with system boundaries and functional use cases.
+### Use Case Diagram
+*Source:* [`docs/uml/use_case_diagram.mmd`](docs/uml/use_case_diagram.mmd)
 
 ```mermaid
 graph TD
-    %% Actors
-    Customer(("👤 Customer"))
-    RestaurantOwner(("👨‍🍳 Restaurant Owner"))
-    Rider(("🛵 Delivery Rider"))
-    Admin(("🛡️ System Admin"))
+    Customer(("Customer"))
+    RestaurantOwner(("Restaurant Owner"))
+    Rider(("Delivery Rider"))
+    Admin(("System Admin"))
 
     subgraph KaOnline ["KaOnline Food & Order Delivery System Boundary"]
-        %% Account Management
         UC_Auth["UC-1: Register & Authenticate Account"]
         UC_Profile["UC-2: Manage User Profile & Tokens"]
-        
-        %% Customer Use Cases
         UC_BrowseRes["UC-3: Browse Restaurants & Categories"]
         UC_SearchMenu["UC-4: Search & Filter Menu Items"]
         UC_ManageCart["UC-5: Manage Shopping Cart"]
         UC_Checkout["UC-6: Place Order & Checkout"]
         UC_Payment["UC-7: Process Payment (GCash/Card/COD)"]
-        UC_TrackOrder["UC-8: Track Live Order & Delivery Status"]
-        
-        %% Restaurant Use Cases
+        UC_TrackOrder["UC-8: Track Live Order & Print Receipt"]
         UC_ManageRestProfile["UC-9: Manage Restaurant Profile"]
         UC_ManageMenu["UC-10: Manage Menu Catalog & Availability"]
-        UC_ManageOrders["UC-11: Process Incoming Orders & Update Status"]
-        
-        %% Rider Use Cases
+        UC_ManageOrders["UC-11: Process Incoming Orders & Status"]
         UC_ViewDeliveries["UC-12: View Available Delivery Requests"]
         UC_AcceptDelivery["UC-13: Accept & Assign Order Delivery"]
         UC_UpdateDeliveryStatus["UC-14: Update Transit & Delivery Progress"]
-        
-        %% Admin Use Cases
         UC_AdminUsers["UC-15: Manage Accounts & Role Permissions"]
-        UC_AdminSystem["UC-16: Monitor System Orders & Platform Metrics"]
+        UC_AdminSystem["UC-16: Monitor KPIs, CSV Reports & Audit Logs"]
     end
 
-    %% Customer Links
-    Customer --> UC_Auth
-    Customer --> UC_Profile
-    Customer --> UC_BrowseRes
-    Customer --> UC_SearchMenu
-    Customer --> UC_ManageCart
-    Customer --> UC_Checkout
-    Customer --> UC_Payment
-    Customer --> UC_TrackOrder
-
-    %% Restaurant Owner Links
-    RestaurantOwner --> UC_Auth
-    RestaurantOwner --> UC_Profile
-    RestaurantOwner --> UC_ManageRestProfile
-    RestaurantOwner --> UC_ManageMenu
-    RestaurantOwner --> UC_ManageOrders
-
-    %% Rider Links
-    Rider --> UC_Auth
-    Rider --> UC_Profile
-    Rider --> UC_ViewDeliveries
-    Rider --> UC_AcceptDelivery
-    Rider --> UC_UpdateDeliveryStatus
-
-    %% Admin Links
-    Admin --> UC_Auth
-    Admin --> UC_Profile
-    Admin --> UC_AdminUsers
-    Admin --> UC_AdminSystem
-    Admin --> UC_ManageOrders
-    Admin --> UC_UpdateDeliveryStatus
-
-    %% Dependencies / Includes / Extends
-    UC_Checkout ..> UC_Payment : <<include>>
-    UC_Checkout ..> UC_TrackOrder : <<trigger>>
-    UC_ManageOrders ..> UC_ViewDeliveries : <<notify>>
+    Customer --> UC_Auth & UC_Profile & UC_BrowseRes & UC_SearchMenu & UC_ManageCart & UC_Checkout & UC_Payment & UC_TrackOrder
+    RestaurantOwner --> UC_Auth & UC_Profile & UC_ManageRestProfile & UC_ManageMenu & UC_ManageOrders
+    Rider --> UC_Auth & UC_Profile & UC_ViewDeliveries & UC_AcceptDelivery & UC_UpdateDeliveryStatus
+    Admin --> UC_Auth & UC_Profile & UC_AdminUsers & UC_AdminSystem & UC_ManageOrders & UC_UpdateDeliveryStatus
 ```
 
----
-
-### 8.2 Class Diagram
-*Source File:* [docs/uml/class_diagram.mmd](docs/uml/class_diagram.mmd)
-
-This diagram highlights the Object-Oriented design of the domain model, capturing class attributes, visibility, methods, multiplicities, and relationships.
+### Class Diagram
+*Source:* [`docs/uml/class_diagram.mmd`](docs/uml/class_diagram.mmd)
 
 ```mermaid
 classDiagram
@@ -362,7 +174,6 @@ classDiagram
         Staff
         User
     }
-
     class Account {
         +int AccountId
         +string title
@@ -371,56 +182,50 @@ classDiagram
         +string email
         +string passwordHash
         +Role role
-        +boolean acceptTerms
         +DateTime verified
-        +DateTime created
-        +DateTime updated
-        +verifyPassword(password: string) boolean
         +isVerified() boolean
     }
-
     class RefreshToken {
-        +int id
+        +int refreshTokenId
         +int AccountId
         +string token
         +DateTime expires
-        +DateTime created
-        +string createdByIp
         +DateTime revoked
-        +string revokedByIp
-        +string replacedByToken
         +isExpired() boolean
         +isActive() boolean
     }
-
+    class Preferences {
+        +int preferenceId
+        +int AccountId
+        +string theme
+        +boolean notifications
+        +string language
+    }
+    class ActivityLog {
+        +int activityLogId
+        +int AccountId
+        +string actionType
+        +string actionDetails
+        +DateTime timestamp
+    }
     class Restaurant {
         +int RestaurantId
         +int AccountId
         +string name
         +string cuisine
-        +string description
         +string address
         +string phone
         +float rating
-        +string imageUrl
         +boolean isOpen
-        +toggleOpenStatus() boolean
-        +updateDetails(data: Object) void
     }
-
     class MenuItem {
         +int MenuItemId
         +int RestaurantId
         +string name
-        +string description
         +decimal price
         +string category
-        +string imageUrl
         +boolean isAvailable
-        +toggleAvailability() boolean
-        +setPrice(newPrice: decimal) void
     }
-
     class Order {
         +int OrderId
         +int AccountId
@@ -430,12 +235,7 @@ classDiagram
         +string deliveryAddress
         +string contactPhone
         +string status
-        +string specialInstructions
-        +DateTime created
-        +updateStatus(newStatus: string) void
-        +assignRider(riderId: int) void
     }
-
     class OrderItem {
         +int OrderItemId
         +int OrderId
@@ -443,9 +243,7 @@ classDiagram
         +string itemName
         +int quantity
         +decimal price
-        +getSubtotal() decimal
     }
-
     class Payment {
         +int PaymentId
         +int OrderId
@@ -453,30 +251,25 @@ classDiagram
         +decimal amount
         +string paymentStatus
         +string transactionRef
-        +processPayment() boolean
     }
-
     class Delivery {
         +int DeliveryId
         +int OrderId
         +int riderAccountId
         +string deliveryStatus
         +DateTime pickupTime
-        +int estimatedMinutes
-        +string deliveryNotes
-        +updateStatus(status: string) void
+        +DateTime deliveryTime
     }
 
-    %% Relationships & Multiplicities
     Account "1" -- "0..*" RefreshToken : owns
+    Account "1" -- "0..1" Preferences : configures
+    Account "1" -- "0..*" ActivityLog : generates
     Account "1" -- "0..*" Restaurant : manages
-    Account "1" -- "0..*" Order : places (as Customer)
-    Account "1" -- "0..*" Order : assignedTo (as Rider)
-    Account "1" -- "0..*" Delivery : carries (as Rider)
-
+    Account "1" -- "0..*" Order : places (Customer)
+    Account "1" -- "0..*" Order : assignedTo (Rider)
+    Account "1" -- "0..*" Delivery : carries (Rider)
     Restaurant "1" -- "0..*" MenuItem : offers
     Restaurant "1" -- "0..*" Order : receives
-
     Order "1" -- "1..*" OrderItem : contains
     Order "1" -- "0..1" Payment : requires
     Order "1" -- "0..1" Delivery : tracks
@@ -484,134 +277,164 @@ classDiagram
     Account --> Role : hasRole
 ```
 
----
-
-### 8.3 Sequence Diagram
-*Source File:* [docs/uml/sequence_diagram.mmd](docs/uml/sequence_diagram.mmd)
-
-This sequence diagram illustrates the complete interactive message exchange across system participants for order creation, restaurant preparation, and rider delivery assignment.
+### Entity Relationship Diagram (ERD)
+*Source:* [`docs/uml/erd_diagram.mmd`](docs/uml/erd_diagram.mmd)
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor Customer as 👤 Customer
-    participant UI as 🖥️ Angular Frontend
-    participant API as ⚙️ Express Order Controller
-    participant DB as 🗄️ Database (Sequelize)
-    actor Rest as 👨‍🍳 Restaurant Owner
-    actor Rider as 🛵 Delivery Rider
+erDiagram
+    ACCOUNT ||--o{ REFRESH_TOKEN : "owns"
+    ACCOUNT ||--o| PREFERENCES : "has"
+    ACCOUNT ||--o{ ACTIVITY_LOG : "logs"
+    ACCOUNT ||--o{ RESTAURANT : "manages"
+    ACCOUNT ||--o{ ORDERS : "places"
+    ACCOUNT ||--o{ ORDERS : "delivers"
+    ACCOUNT ||--o{ DELIVERY : "assigned"
+    RESTAURANT ||--o{ MENU_ITEM : "offers"
+    RESTAURANT ||--o{ ORDERS : "receives"
+    ORDERS ||--|{ ORDER_ITEM : "contains"
+    MENU_ITEM ||--o{ ORDER_ITEM : "referenced by"
+    ORDERS ||--o| PAYMENT : "paid via"
+    ORDERS ||--o| DELIVERY : "tracked by"
+```
 
-    %% Order Creation & Payment
-    Customer->>UI: Select items & click "Place Order"
-    UI->>API: POST /orders (RestaurantId, items, deliveryAddress, paymentMethod)
-    API->>DB: Create Order (Status: 'Pending')
-    API->>DB: Bulk Create OrderItems
-    API->>DB: Create Payment Record (Status: 'Completed' / 'Pending')
-    DB-->>API: Saved Order Entity
-    API-->>UI: Return Order Details & Confirmation
-    UI-->>Customer: Display Order Confirmation & Live Tracking
+### Sequence Diagram
+*Source:* [`docs/uml/sequence_diagram.mmd`](docs/uml/sequence_diagram.mmd)
 
-    %% Restaurant Order Preparation
-    Rest->>UI: View Incoming Orders
-    UI->>API: GET /orders/restaurant/:restaurantId
-    API->>DB: Fetch Active Restaurant Orders
-    DB-->>API: Return Order List
-    API-->>UI: Display Pending Orders
-    Rest->>UI: Click "Start Preparing"
-    UI->>API: PUT /orders/:id/status (status: 'Preparing')
-    API->>DB: Update Order Status to 'Preparing'
-    DB-->>API: Updated Order
-    API-->>UI: Status Updated Notification
+### Activity Diagram
+*Source:* [`docs/uml/activity_diagram.mmd`](docs/uml/activity_diagram.mmd)
 
-    %% Delivery Rider Dispatch
-    Rider->>UI: View Available Deliveries
-    UI->>API: GET /orders/available-for-rider
-    API->>DB: Fetch Orders ('Preparing' / 'Pending')
-    DB-->>API: Order List
-    API-->>UI: Display Jobs
-    Rider->>UI: Click "Accept Delivery Job"
-    UI->>API: PUT /orders/:id/assign-rider (riderAccountId)
-    API->>DB: Update Order (riderAccountId & Status: 'Out for Delivery')
-    API->>DB: Create / Update Delivery (Status: 'In Transit')
-    DB-->>API: Delivery Assigned
-    API-->>UI: Confirmation
+### OOP Principles & Design Patterns
+- **Encapsulation:** Models encapsulate schema constraints and virtual computed properties (`Account.isVerified`, `RefreshToken.isActive`, `RefreshToken.isExpired`).
+- **Abstraction & Separation of Concerns:** Layered **Controller → Service → Model** pattern hides ORM queries and business logic from HTTP routing.
+- **Observer / Reactive Pattern:** Angular `BehaviorSubject` + RxJS streams (`AccountService.account`) keep navigation, profile, and role views synchronized in real time.
+- **Interceptor & Guard Pattern:** `JwtInterceptor`, `ErrorInterceptor`, and `AuthGuard` centralize auth headers, error handling, and route protection.
+- **Middleware Pipeline Pattern:** Express middleware (`cors`, `validateRequest`, `authorize`, `errorHandler`) processes every API request consistently.
 
-    %% Fulfillment
-    Rider->>UI: Click "Mark Delivered"
-    UI->>API: PUT /orders/:id/status (status: 'Delivered')
-    API->>DB: Update Order & Delivery status to 'Delivered'
-    DB-->>API: Order Complete
-    API-->>UI: Success Notification
-    UI-->>Customer: Real-time UI Update: Order Delivered!
+---
+
+## 4. Technologies Used
+
+| Layer | Technologies & Libraries |
+| :--- | :--- |
+| **Frontend** | Angular 15.2, TypeScript 4.8, RxJS 7.5, Bootstrap 5.2, Bootstrap Icons 1.11 |
+| **Backend** | Node.js, Express 4.21, `cors`, `cookie-parser`, `dotenv`, `rootpath` |
+| **Database / ORM** | Sequelize 6.37, MySQL 8 (`mysql2`), SQLite3 auto-fallback |
+| **Security & Auth** | `jsonwebtoken`, `express-jwt`, `bcryptjs`, `HttpOnly` refresh cookies |
+| **Validation & Docs** | `Joi` 17.13, `swagger-ui-express`, `yamljs`, Mermaid UML |
+| **Email** | `nodemailer` (with offline-safe demo error guards) |
+
+---
+
+## 5. Project Structure
+
+```text
+Orderonline/
+├── README.md                                  # Complete Capstone Documentation
+├── docs/
+│   ├── PROJECT_OVERVIEW.md                    # System Overview & Context
+│   └── uml/                                   # Mermaid Source Diagrams
+│       ├── architecture_diagram.mmd           # System Architecture Diagram
+│       ├── use_case_diagram.mmd               # Use Case Diagram
+│       ├── class_diagram.mmd                  # Class Diagram (11 entities)
+│       ├── erd_diagram.mmd                    # Entity Relationship Diagram
+│       ├── sequence_diagram.mmd               # Order & Dispatch Sequence
+│       └── activity_diagram.mmd               # Order Workflow Activity
+├── orderOnlineApi/                            # Node.js / Express REST API (Port 4000)
+│   ├── _helpers/                              # db.js (MySQL/SQLite), role.js, send-email.js, swagger.js
+│   ├── _middleware/                           # authorize.js (403/401), validate-request.js, error-handler.js
+│   ├── accounts/                              # Auth, JWT refresh, preferences, activity logs, user CRUD
+│   ├── models/                                # Restaurant, MenuItem, Order, OrderItem, Payment, Delivery, Preferences, ActivityLog
+│   ├── restaurants/                           # Restaurant catalog & multi-store owner APIs
+│   ├── menu-items/                            # Menu CRUD with ownership checks
+│   ├── orders/                                # Server-validated checkout, status sync, rider assignment
+│   ├── deliveries/                            # Delivery record APIs
+│   ├── payments/                              # Payment record APIs
+│   ├── swagger.yaml                           # OpenAPI specification
+│   └── server.js                              # Entry point (awaits db.ready before listening)
+└── orderOnlineFrontend/                       # Angular 15 SPA (Port 4200)
+    └── src/app/
+        ├── _helpers/                          # AuthGuard, JwtInterceptor, ErrorInterceptor, appInitializer
+        ├── _models/                           # TypeScript interfaces & Role enum
+        ├── _services/                         # Account, Restaurant, Order, Delivery, Payment, Alert services
+        ├── account/                           # Login (+ demo buttons), Register, Forgot/Reset/Verify Email
+        ├── customer/                          # Search, Menu, Cart, Checkout, Live Tracker, Printable Receipt
+        ├── restaurant-portal/                 # Multi-store switcher, Orders desk, Menu CRUD, Create store
+        ├── rider-portal/                      # Job queue, Active deliveries, COD vs Paid labels
+        ├── admin/                             # KPIs, CSV export, Audit logs, Master orders, User CRUD
+        ├── profile/                           # View & update profile (synced via BehaviorSubject)
+        └── home/                              # KaOnline multi-role portal switcher
 ```
 
 ---
 
-### 8.4 Activity Diagram
-*Source File:* [docs/uml/activity_diagram.mmd](docs/uml/activity_diagram.mmd)
+## 6. Installation & Setup Instructions
 
-This activity diagram outlines the end-to-end workflow, branches, decision points, and alternate execution paths from customer checkout to rider fulfillment.
+### Prerequisites
+- **Node.js** `v18+` (tested on `v24.21.0`) and **npm**
+- *(Optional)* **MySQL 8** running on `localhost:3306` — if offline, the API automatically creates and uses `orderonline.sqlite` with zero extra setup.
 
-```mermaid
-stateDiagram-v2
-    [*] --> BrowseCatalog : Customer logs into system
-
-    state "Customer Order Placement Workflow" as CustomerWorkflow {
-        BrowseCatalog --> ViewMenu : Select Restaurant
-        ViewMenu --> AddToCart : Choose Menu Items & Quantities
-        AddToCart --> ReviewCart : View Cart Summary
-        ReviewCart --> CheckoutForm : Click Checkout
-        CheckoutForm --> SelectPayment : Enter Delivery Address & Phone
-        SelectPayment --> SubmitOrder : Select Payment (GCash / Card / COD)
-    }
-
-    SubmitOrder --> VerifyPayment
-
-    state PaymentDecision <<choice>>
-    VerifyPayment --> PaymentDecision
-    PaymentDecision --> PaymentFailed : Payment Declined
-    PaymentFailed --> SelectPayment : Retry Payment
-    PaymentDecision --> OrderCreated : Payment Approved / COD Selected
-
-    OrderCreated --> RestaurantNotification
-
-    state "Restaurant Processing Workflow" as RestWorkflow {
-        RestaurantNotification --> ReviewOrder : Restaurant receives alert
-        state AcceptDecision <<choice>>
-        ReviewOrder --> AcceptDecision
-        AcceptDecision --> CancelOrder : Reject Order / Out of Stock
-        AcceptDecision --> PrepareFood : Accept Order & Begin Preparation
-        PrepareFood --> PackOrder : Food Ready for Dispatch
-    }
-
-    CancelOrder --> RefundCustomer : Notify Customer & Refund
-    RefundCustomer --> [*]
-
-    PackOrder --> RiderDispatch
-
-    state "Rider Delivery Workflow" as RiderWorkflow {
-        RiderDispatch --> AvailablePool : Order marked ready for pickup
-        AvailablePool --> AcceptJob : Rider accepts delivery assignment
-        AcceptJob --> PickupOrder : Rider picks up food from restaurant
-        PickupOrder --> InTransit : Rider travels to delivery address
-        InTransit --> HandoverFood : Rider arrives & contacts customer
-    }
-
-    HandoverFood --> CustomerReceives
-
-    state CustomerReceivesDecision <<choice>>
-    CustomerReceives --> CustomerReceivesDecision
-    CustomerReceivesDecision --> MarkDelivered : Successful Delivery
-    MarkDelivered --> [*] : Order Completed
+### Step 1: Start the Backend API (`orderOnlineApi`)
+```bash
+cd orderOnlineApi
+npm install
+npm start
 ```
+- API URL: `http://localhost:4000`
+- Swagger API Docs: `http://localhost:4000/api-docs`
+- Demo accounts, 3 restaurants, 6 menu items, and a sample order are seeded automatically on first launch.
+
+### Step 2: Start the Frontend (`orderOnlineFrontend`)
+Open a second terminal:
+```bash
+cd orderOnlineFrontend
+npm install
+npm start
+```
+- App URL: `http://localhost:4200`
+- To run a production build check: `npx ng build`
 
 ---
 
-## 9. Repository & Documentation Links
+## 7. Demo Accounts & API Endpoints
 
-- **Detailed Project Overview:** [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
-- **Use Case Diagram Source:** [docs/uml/use_case_diagram.mmd](docs/uml/use_case_diagram.mmd)
-- **Class Diagram Source:** [docs/uml/class_diagram.mmd](docs/uml/class_diagram.mmd)
-- **Sequence Diagram Source:** [docs/uml/sequence_diagram.mmd](docs/uml/sequence_diagram.mmd)
-- **Activity Diagram Source:** [docs/uml/activity_diagram.mmd](docs/uml/activity_diagram.mmd)
-- **Interactive Swagger API Docs:** Available when API is running at `http://localhost:4000/api-docs`
+All pre-seeded demo accounts share the password: **`Password123!`**
+
+| Role | Email | Password | Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@kaonline.com` | `Password123!` | KPIs, CSV report, audit logs, user CRUD, rider override |
+| **Restaurant** | `restaurant@kaonline.com` | `Password123!` | Manages all 3 demo stores, menus, and kitchen orders |
+| **Rider** | `rider@kaonline.com` | `Password123!` | Available job queue, accept & complete deliveries |
+| **Customer** | `customer@kaonline.com` | `Password123!` | Browse/search, cart, checkout, tracking, printable receipt |
+
+### Main API Route Groups
+- `/accounts` — `POST /authenticate`, `/register`, `/refresh-token`, `/revoke-token`, `/forgot-password`, `/reset-password`, `GET/PUT /:AccountId/preferences`, `GET /:AccountId/activity`, `GET /activity-logs`, CRUD `/`
+- `/restaurants` — `GET /`, `GET /my-restaurant`, `GET /my-restaurants`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
+- `/menu-items` — `GET /restaurant/:restaurantId`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id`
+- `/orders` — `GET /` *(Admin)*, `GET /my-orders`, `GET /restaurant/:restaurantId`, `GET /rider-deliveries`, `GET /available-for-rider`, `POST /`, `PUT /:id/status`, `PUT /:id/assign-rider`, `DELETE /:id`
+- `/deliveries` — `GET /`, `GET /order/:orderId`, `PUT /:id`
+- `/payments` — `GET /`, `GET /order/:orderId`, `PUT /:id/status`
+
+---
+
+## 8. Challenges, Fixes & Lessons Learned
+
+| Challenge Found | Fix Applied | Lesson Learned |
+| :--- | :--- | :--- |
+| `401` returned on role mismatch caused `ErrorInterceptor` to log users out during portal switching | Returned proper **`403 Forbidden`** for insufficient role permissions and only auto-logout on `401` | Use accurate HTTP status codes (`401` vs `403`) to separate auth from authorization |
+| Joi `registerSchema` stripped `role` field and offline SMTP caused 500 errors | Added `role` to Joi schemas and wrapped SMTP calls in `try/catch` | Always test validation schemas and external dependencies in offline demo environments |
+| Claimed orders stayed in Rider Available Queue & customers couldn't see assigned rider | Filtered `riderAccountId: null` and added `Rider` include to `getByCustomer()` | Sync backend query filters and ORM includes with every UI state |
+| Client could tamper with `totalAmount` or order sold-out / closed-store items | Computed authoritative total from DB `MenuItem` prices and checked `isOpen`/`isAvailable` | Never trust client-submitted prices or stock status on the backend |
+| `Preferences` & `ActivityLog` routes used `req.params.id` (`undefined`) and non-existent `userId` column | Fixed route params, fixed column name to `AccountId`, removed hiding `defaultScope` | Verify route parameter names and ORM column names with end-to-end tests |
+| Server could accept requests before Sequelize finished syncing | Exported `db.ready` and awaited it before `app.listen()`, with `sync()` fallback | Prevent async startup race conditions explicitly |
+
+---
+
+## 9. Conclusion & Future Improvements
+
+**KaOnline** delivers a working, full-stack, multi-role food delivery platform with clean Object-Oriented architecture, secure authentication, resilient database setup, real reporting outputs, and complete UML/README documentation.
+
+### Potential Future Improvements
+1. **Real-Time Push Updates** — WebSockets / Server-Sent Events (SSE) for instant kitchen and rider alerts without manual refresh.
+2. **Live GPS Map Tracking** — Interactive map showing simulated rider movement from pickup to drop-off.
+3. **Live Payment Gateway Integration** — Real GCash / Stripe webhooks with verified payment callbacks.
+4. **Ratings & Reviews** — Customer feedback and automatic restaurant rating recalculation.

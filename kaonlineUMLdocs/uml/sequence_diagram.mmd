@@ -1,0 +1,51 @@
+sequenceDiagram
+    autonumber
+    actor Customer as 👤 Customer
+    participant UI as 🖥️ Angular Frontend
+    participant API as ⚙️ Express Order Controller
+    participant DB as 🗄️ Database (Sequelize)
+    actor Rest as 👨‍🍳 Restaurant Owner
+    actor Rider as 🛵 Delivery Rider
+
+    %% Order Creation & Payment
+    Customer->>UI: Select items & click "Place Order"
+    UI->>API: POST /orders (RestaurantId, items, deliveryAddress, paymentMethod)
+    API->>DB: Create Order (Status: 'Pending')
+    API->>DB: Bulk Create OrderItems
+    API->>DB: Create Payment Record (Status: 'Completed' / 'Pending')
+    DB-->>API: Saved Order Entity
+    API-->>UI: Return Order Details & Confirmation
+    UI-->>Customer: Display Order Confirmation & Live Tracking
+
+    %% Restaurant Order Preparation
+    Rest->>UI: View Incoming Orders
+    UI->>API: GET /orders/restaurant/:restaurantId
+    API->>DB: Fetch Active Restaurant Orders
+    DB-->>API: Return Order List
+    API-->>UI: Display Pending Orders
+    Rest->>UI: Click "Start Preparing"
+    UI->>API: PUT /orders/:id/status (status: 'Preparing')
+    API->>DB: Update Order Status to 'Preparing'
+    DB-->>API: Updated Order
+    API-->>UI: Status Updated Notification
+
+    %% Delivery Rider Dispatch
+    Rider->>UI: View Available Deliveries
+    UI->>API: GET /orders/available-for-rider
+    API->>DB: Fetch Orders ('Preparing' / 'Pending')
+    DB-->>API: Order List
+    API-->>UI: Display Jobs
+    Rider->>UI: Click "Accept Delivery Job"
+    UI->>API: PUT /orders/:id/assign-rider (riderAccountId)
+    API->>DB: Update Order (riderAccountId & Status: 'Out for Delivery')
+    API->>DB: Create / Update Delivery (Status: 'In Transit')
+    DB-->>API: Delivery Assigned
+    API-->>UI: Confirmation
+
+    %% Fulfillment
+    Rider->>UI: Click "Mark Delivered"
+    UI->>API: PUT /orders/:id/status (status: 'Delivered')
+    API->>DB: Update Order & Delivery status to 'Delivered'
+    DB-->>API: Order Complete
+    API-->>UI: Success Notification
+    UI-->>Customer: Real-time UI Update: Order Delivered!

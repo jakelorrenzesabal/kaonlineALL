@@ -1,0 +1,50 @@
+stateDiagram-v2
+    [*] --> BrowseCatalog : Customer logs into system
+
+    state "Customer Order Placement Workflow" as CustomerWorkflow {
+        BrowseCatalog --> ViewMenu : Select Restaurant
+        ViewMenu --> AddToCart : Choose Menu Items & Quantities
+        AddToCart --> ReviewCart : View Cart Summary
+        ReviewCart --> CheckoutForm : Click Checkout
+        CheckoutForm --> SelectPayment : Enter Delivery Address & Phone
+        SelectPayment --> SubmitOrder : Select Payment (GCash / Card / COD)
+    }
+
+    SubmitOrder --> VerifyPayment
+
+    state PaymentDecision <<choice>>
+    VerifyPayment --> PaymentDecision
+    PaymentDecision --> PaymentFailed : Payment Declined
+    PaymentFailed --> SelectPayment : Retry Payment
+    PaymentDecision --> OrderCreated : Payment Approved / COD Selected
+
+    OrderCreated --> RestaurantNotification
+
+    state "Restaurant Processing Workflow" as RestWorkflow {
+        RestaurantNotification --> ReviewOrder : Restaurant receives alert
+        state AcceptDecision <<choice>>
+        ReviewOrder --> AcceptDecision
+        AcceptDecision --> CancelOrder : Reject Order / Out of Stock
+        AcceptDecision --> PrepareFood : Accept Order & Begin Preparation
+        PrepareFood --> PackOrder : Food Ready for Dispatch
+    }
+
+    CancelOrder --> RefundCustomer : Notify Customer & Refund
+    RefundCustomer --> [*]
+
+    PackOrder --> RiderDispatch
+
+    state "Rider Delivery Workflow" as RiderWorkflow {
+        RiderDispatch --> AvailablePool : Order marked ready for pickup
+        AvailablePool --> AcceptJob : Rider accepts delivery assignment
+        AcceptJob --> PickupOrder : Rider picks up food from restaurant
+        PickupOrder --> InTransit : Rider travels to delivery address
+        InTransit --> HandoverFood : Rider arrives & contacts customer
+    }
+
+    HandoverFood --> CustomerReceives
+
+    state CustomerReceivesDecision <<choice>>
+    CustomerReceives --> CustomerReceivesDecision
+    CustomerReceivesDecision --> MarkDelivered : Successful Delivery
+    MarkDelivered --> [*] : Order Completed

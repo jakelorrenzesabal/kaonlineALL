@@ -21,12 +21,11 @@ classDiagram
         +DateTime verified
         +DateTime created
         +DateTime updated
-        +verifyPassword(password: string) boolean
         +isVerified() boolean
     }
 
     class RefreshToken {
-        +int id
+        +int refreshTokenId
         +int AccountId
         +string token
         +DateTime expires
@@ -37,6 +36,22 @@ classDiagram
         +string replacedByToken
         +isExpired() boolean
         +isActive() boolean
+    }
+
+    class Preferences {
+        +int preferenceId
+        +int AccountId
+        +string theme
+        +boolean notifications
+        +string language
+    }
+
+    class ActivityLog {
+        +int activityLogId
+        +int AccountId
+        +string actionType
+        +string actionDetails
+        +DateTime timestamp
     }
 
     class Restaurant {
@@ -50,8 +65,6 @@ classDiagram
         +float rating
         +string imageUrl
         +boolean isOpen
-        +toggleOpenStatus() boolean
-        +updateDetails(data: Object) void
     }
 
     class MenuItem {
@@ -63,8 +76,6 @@ classDiagram
         +string category
         +string imageUrl
         +boolean isAvailable
-        +toggleAvailability() boolean
-        +setPrice(newPrice: decimal) void
     }
 
     class Order {
@@ -78,8 +89,7 @@ classDiagram
         +string status
         +string specialInstructions
         +DateTime created
-        +updateStatus(newStatus: string) void
-        +assignRider(riderId: int) void
+        +DateTime updated
     }
 
     class OrderItem {
@@ -89,7 +99,6 @@ classDiagram
         +string itemName
         +int quantity
         +decimal price
-        +getSubtotal() decimal
     }
 
     class Payment {
@@ -99,7 +108,7 @@ classDiagram
         +decimal amount
         +string paymentStatus
         +string transactionRef
-        +processPayment() boolean
+        +DateTime created
     }
 
     class Delivery {
@@ -108,17 +117,20 @@ classDiagram
         +int riderAccountId
         +string deliveryStatus
         +DateTime pickupTime
+        +DateTime deliveryTime
         +int estimatedMinutes
         +string deliveryNotes
-        +updateStatus(status: string) void
+        +DateTime updated
     }
 
     %% Relationships & Multiplicities
     Account "1" -- "0..*" RefreshToken : owns
+    Account "1" -- "0..1" Preferences : configures
+    Account "1" -- "0..*" ActivityLog : generates
     Account "1" -- "0..*" Restaurant : manages
-    Account "1" -- "0..*" Order : places (as Customer)
-    Account "1" -- "0..*" Order : assignedTo (as Rider)
-    Account "1" -- "0..*" Delivery : carries (as Rider)
+    Account "1" -- "0..*" Order : places (Customer)
+    Account "1" -- "0..*" Order : assignedTo (Rider)
+    Account "1" -- "0..*" Delivery : carries (Rider)
 
     Restaurant "1" -- "0..*" MenuItem : offers
     Restaurant "1" -- "0..*" Order : receives

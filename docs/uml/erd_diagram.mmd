@@ -1,0 +1,98 @@
+erDiagram
+    ACCOUNT ||--o{ REFRESH_TOKEN : "owns"
+    ACCOUNT ||--o| PREFERENCES : "has"
+    ACCOUNT ||--o{ ACTIVITY_LOG : "logs"
+    ACCOUNT ||--o{ RESTAURANT : "manages"
+    ACCOUNT ||--o{ ORDERS : "places (AccountId)"
+    ACCOUNT ||--o{ ORDERS : "delivers (riderAccountId)"
+    ACCOUNT ||--o{ DELIVERY : "assigned (riderAccountId)"
+    RESTAURANT ||--o{ MENU_ITEM : "offers"
+    RESTAURANT ||--o{ ORDERS : "receives"
+    ORDERS ||--|{ ORDER_ITEM : "contains"
+    MENU_ITEM ||--o{ ORDER_ITEM : "referenced by"
+    ORDERS ||--o| PAYMENT : "paid via"
+    ORDERS ||--o| DELIVERY : "tracked by"
+
+    ACCOUNT {
+        int AccountId PK
+        string email
+        string passwordHash
+        string title
+        string firstName
+        string lastName
+        string role
+        datetime verified
+    }
+    REFRESH_TOKEN {
+        int refreshTokenId PK
+        int AccountId FK
+        string token
+        datetime expires
+        datetime revoked
+    }
+    PREFERENCES {
+        int preferenceId PK
+        int AccountId FK
+        enum theme
+        boolean notifications
+        enum language
+    }
+    ACTIVITY_LOG {
+        int activityLogId PK
+        int AccountId FK
+        string actionType
+        text actionDetails
+        datetime timestamp
+    }
+    RESTAURANT {
+        int RestaurantId PK
+        int AccountId FK
+        string name
+        string cuisine
+        string address
+        string phone
+        float rating
+        boolean isOpen
+    }
+    MENU_ITEM {
+        int MenuItemId PK
+        int RestaurantId FK
+        string name
+        decimal price
+        string category
+        boolean isAvailable
+    }
+    ORDERS {
+        int OrderId PK
+        int AccountId FK
+        int RestaurantId FK
+        int riderAccountId FK
+        decimal totalAmount
+        string deliveryAddress
+        string contactPhone
+        string status
+    }
+    ORDER_ITEM {
+        int OrderItemId PK
+        int OrderId FK
+        int MenuItemId FK
+        string itemName
+        int quantity
+        decimal price
+    }
+    PAYMENT {
+        int PaymentId PK
+        int OrderId FK
+        string paymentMethod
+        decimal amount
+        string paymentStatus
+        string transactionRef
+    }
+    DELIVERY {
+        int DeliveryId PK
+        int OrderId FK
+        int riderAccountId FK
+        string deliveryStatus
+        datetime pickupTime
+        datetime deliveryTime
+    }
